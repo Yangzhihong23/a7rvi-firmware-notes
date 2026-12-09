@@ -25,6 +25,16 @@ flowchart TD
 
 公开源码定位在 `drivers/pci/controller/dwc/pcie-lin.c` 的 `pcie_dwc_set_speed()`、`pcie_dwc_get_speed()`，以及 `pcie-designware.c` 的 `dw_pcie_link_set_max_speed()`。另可查看 `drivers/nvme/host/pci.c` 的探测、队列初始化与请求提交路径。[Sony 开源组件目录](https://oss.sony.net/Products/Linux/DI/ILCE-7RM6_Ver102.html) · [Linux PCIe 寄存器定义](https://github.com/torvalds/linux/blob/v5.15/include/uapi/linux/pci_regs.h)
 
+## 驱动追踪过程
+
+| 检查点 | 怎样定位 | 可验证的行为 |
+| --- | --- | --- |
+| 写目标 | `pcie-lin.c:1798–1872`，从 `pcie_dwc_set_speed()` 的代际分支追到 DBI 寄存器操作 | Gen3 和 Gen4 选择不同的 TLS 值，更新 `LNKCTL2` 后发起速率变更。此处的返回值与链路状态应分开保存。 |
+| 读状态 | `pcie-lin.c:1877–1921`，查看 `pcie_capability_read_word()` 的寄存器参数 | 从 `LNKSTA` 取值并按当前速率字段解码。连接实测时也应读取协商宽度。 |
+| 核对报告对象 | 将该卡的 NVMe 设备映射到对应上游 Root Port，按卡槽分别记录 | 插卡前后和写入过程中各读一次。这样能区分启动预置、训练之后的当前值，以及可能出现的再次训练。 |
+
+受标注为原厂固件 1.02 的媒体库诊断里，`currentLinkSpeed` 与 `negotiatedLinkWidth` 一同出现。现有资料还需要同机、同卡、同槽下的实际读数，才能把代码里的这些字段和真实卡槽表现对上。
+
 ## x1 链路上限与实拍写速
 
 | 链路 | 每通道传输率 | 单向编码后理论上限 |

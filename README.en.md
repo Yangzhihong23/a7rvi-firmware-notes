@@ -2,6 +2,8 @@
 
 [简体中文](README.md)
 
+**[Download the A7R VI 1.02 research package · v0.2.0 ZIP](https://raw.githubusercontent.com/Yangzhihong23/a7rvi-firmware-notes/downloads/A7R-VI-1.02-Research-Notes-v0.2.0.zip)** · [Release notes](https://github.com/Yangzhihong23/a7rvi-firmware-notes/releases/tag/v0.2.0)
+
 Independent analysis of the official ILCE-7RM6 firmware 1.02 update. The notes cover lens-dependent burst rates, autofocus and detection scheduling, and CFexpress Type A storage. The detailed notes linked below are in Simplified Chinese.
 
 ## Findings and open questions
@@ -23,5 +25,7 @@ python tools/verify_bk4.py /path/to/firmware-unpacked/0110_backup
 ```
 
 The [reference CSV](data/bk4-gen3.csv) lists the bank offsets, checksum results, and verified bytes. The [Chinese README](README.md#分析对象与复核) identifies the input by size and SHA-256. The original firmware is available through [Sony support](https://service.sony.com.cn/download/firm/00003255.html).
+
+Version 0.2.0 adds the analysis trail behind each finding, including diagnostic-string references, the Hi+ property and message flow, and selected PCIe driver reads and writes. The [CP instruction check](tools/reproduce_cpapp_checks.py) reproduces the exposure-marker conversion and the AED wait comparison using an original 1.02 `cpapp-b.bin`. It requires Python and Unicorn 2.1.4.
 
 For comparisons, include the body firmware, relevant lens or card details, capture settings, and the event you measured. Timing traces are most useful when a single variable changes between runs. Please remove device serial numbers from shared logs.

@@ -2,6 +2,8 @@
 
 [English](README.en.md)
 
+**[下载 A7R VI 1.02 固件研究资料包 · v0.2.0](https://raw.githubusercontent.com/Yangzhihong23/a7rvi-firmware-notes/downloads/A7R-VI-1.02-Research-Notes-v0.2.0.zip)** · [版本说明](https://github.com/Yangzhihong23/a7rvi-firmware-notes/releases/tag/v0.2.0)
+
 围绕 Sony α7R VI（ILCE-7RM6）官方 1.02 更新包，记录镜头兼容性、连拍时序、对焦与检测调度，以及 CFexpress Type A 存储链路。欢迎在 Issues 提交不同镜头、RAW 档位和卡槽的对照结果。
 
 ## 目前能确认什么
@@ -23,6 +25,8 @@
 文中注明 Sony 公布的规格、静态数据流、原指令模拟和实拍现象。局部模拟使用构造输入，验证的是所选分支。仓库随附实验 CSV 与只读配置核验脚本，固件输入由读者从官方渠道自行获取。
 
 核验脚本的运行方式见 [Gen3 配置复核](docs/04-cfexpress-gen3.md#只读复核)，对应的输出见 [28 段 BK4 核验表](data/bk4-gen3.csv)。
+
+v0.2.0 补齐了从诊断字符串、交叉引用和字段读写追到结论的过程。可用 [局部指令复核脚本](tools/reproduce_cpapp_checks.py) 检查两个已定位分支，运行方法见 [曝光标记](docs/01-lens-and-burst.md#复跑曝光标记) 和 [AED 请求](docs/03-ae-and-aed.md#局部指令验证)。
 
 ## 提交对照结果
 
