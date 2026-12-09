@@ -1,0 +1,33 @@
+name: Research observation
+description: Share an A7R VI measurement, an evidence correction, or a research question.
+body:
+  - type: dropdown
+    id: topic
+    attributes:
+      label: Topic
+      options:
+        - Lens compatibility and burst rate
+        - AF calculation and result reuse
+        - AE and AED detection
+        - BK4 and the PCIe speed preset
+        - CFexpress link and sustained write speed
+        - Other research question
+    validations:
+      required: true
+  - type: textarea
+    id: observation
+    attributes:
+      label: Observation or question
+      description: Tell us what you observed or which finding you would like to verify.
+    validations:
+      required: true
+  - type: textarea
+    id: conditions
+    attributes:
+      label: Test conditions
+      description: Include relevant firmware versions, lens or card model, slot number, shooting settings, measurement point, or reference file.
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Supporting evidence
+      description: Add timing data, filenames and offsets, or a link to the relevant public source. Remove serial numbers from log excerpts.

@@ -1,0 +1,13 @@
+﻿state,primary_ms,secondary_ms,result_r2,note
+4,0,,0,isolated basic blocks
+4,8,,120,isolated basic blocks
+4,16,,60,isolated basic blocks
+4,33,,30,isolated basic blocks
+4,50,,20,isolated basic blocks
+4,66,,15,isolated basic blocks
+4,100,,10,isolated basic blocks
+4,200,,5,isolated basic blocks
+4,33,66,15,isolated basic blocks
+4,66,33,15,isolated basic blocks
+4,16,33,30,isolated basic blocks
+3,66,,0,isolated basic blocks
