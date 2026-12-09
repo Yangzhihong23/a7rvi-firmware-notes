@@ -1,4 +1,4 @@
-# 机身与 CFexpress 卡如何形成实际写速
+# CFexpress 链路协商与持续写入
 
 CFexpress Type A 使用单通道 PCIe 承载 NVMe。插卡后，机身和卡建立 PCIe 链路，再由 NVMe 及上层文件系统处理数据。显式配置、训练结果和照片持续写速对应三个不同的观测点。[CompactFlash Association 的 CFexpress 4.0 说明](https://compactflash.org/wp-content/uploads/2023/08/2023-08-21_CFexpress_4.0_Press_Release.pdf)
 
@@ -14,7 +14,7 @@ flowchart TD
 
 该图表示从识别卡到提交写入的概念顺序。设备枚举期间也可能再次请求提速或重新训练。两端有效能力、目标设置和链路训练共同决定最终代际与宽度。只知道卡支持 CFexpress 4.0，仍需要核对机身端与实际协商结果。
 
-## 固件和公开源码可核验的地方
+## 固件和公开源码中的观测点
 
 | 观测点 | 字段或路径 | 能说明什么 |
 | --- | --- | --- |
