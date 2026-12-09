@@ -2,7 +2,7 @@
 
 [English](README.en.md)
 
-**[下载 A7R VI 1.02 固件研究资料包 · v0.2.0](https://raw.githubusercontent.com/Yangzhihong23/a7rvi-firmware-notes/downloads/A7R-VI-1.02-Research-Notes-v0.2.0.zip)** · [版本说明](https://github.com/Yangzhihong23/a7rvi-firmware-notes/releases/tag/v0.2.0)
+**[下载 A7R VI 1.02 固件研究资料包 · v0.2.1](https://raw.githubusercontent.com/Yangzhihong23/a7rvi-firmware-notes/downloads/A7R-VI-1.02-Research-Notes-v0.2.1.zip)** · [版本说明](https://github.com/Yangzhihong23/a7rvi-firmware-notes/releases/tag/v0.2.1)
 
 围绕 Sony α7R VI（ILCE-7RM6）官方 1.02 更新包，记录镜头兼容性、连拍时序、对焦与检测调度，以及 CFexpress Type A 存储链路。欢迎在 Issues 提交不同镜头、RAW 档位和卡槽的对照结果。
 
@@ -26,7 +26,63 @@
 
 核验脚本的运行方式见 [Gen3 配置复核](docs/04-cfexpress-gen3.md#只读复核)，对应的输出见 [28 段 BK4 核验表](data/bk4-gen3.csv)。
 
-v0.2.0 补齐了从诊断字符串、交叉引用和字段读写追到结论的过程。可用 [局部指令复核脚本](tools/reproduce_cpapp_checks.py) 检查两个已定位分支，运行方法见 [曝光标记](docs/01-lens-and-burst.md#复跑曝光标记) 和 [AED 请求](docs/03-ae-and-aed.md#局部指令验证)。
+## 一、镜头如何影响连拍速度
+
+先用 Sony 的镜头兼容表和连拍脚注确定两个可单独核验的条件。镜头兼容表按 AF-C 的最高连拍速度分组，并列有例外和拍摄条件。对于无损压缩或压缩 HQ RAW，Sony 还注明电子快门连拍设为 20 张/秒时最高为 15 张/秒。做镜头对照时应保持 RAW 档位一致。[Sony 镜头兼容表](https://www.sony.ca/en/electronics/support/e-mount-body-ilce-7-series/ilce-7rm6/articles/DITU26200501) · [Sony 连拍说明](https://helpguide.sony.net/ilc/2620/v1/en/contents/0407C_drivemode_continuous.html)
+
+| 定位顺序 | 怎样核对 | 能得出什么 |
+| --- | --- | --- |
+| 读取镜头 | 在镜头通信库定位 `GetMountedLensInfo`，在应用库查镜头 ID 和镜头更新事件。 | 机身有获取镜头身份的通道。 |
+| 定位 Hi+ 发送端 | 根据 `set_cap_mode` 的日志找到应用层入口。`0x03AC89B8` 读参数 `+0x3C` 的枚举，枚举 `2`、`4` 分别编码为 30、15，并写至消息 `+0x12`。 | 这一层有两种速度请求。 |
+| 追发送端上游 | 检查 `0x039D0974` 的调用者，它把对象 `+0x50` 的值送到发送参数。已找到一个读取共享档位的写入点。 | 找到了速度请求的上游字段，仍需证明换镜头会改变它。 |
+| 对照拍摄控制接收端 | 从 `0x0B46FA68` 一带追字段复制，分别给入 30 和 15，检查拍摄设置结构实际保存的值。 | 两种输入均原样通过这段复制路径。 |
+| 看两路间隔合并 | 从 `0x0B776082` 进入 Thumb 局部指令，在 `0x0B7760B2` 读取输出。 | 主间隔 33 ms 时输出速度码 30。主间隔 33 ms、关联间隔 66 ms 时输出 15，互换两者依然得到 15。 |
+
+这给出了两个可分别测量的限速落点。若换镜头后发送消息已从 30 变成 15，应继续向上追共享档位。若消息保持 30、后面才出现 66 ms，应追这个关联间隔的生产者。当前实验先把两条路径分开，镜头型号到适用分支、以及分支到物理曝光的因果链仍待实机数据接通。[详细指令与字段](docs/01-lens-and-burst.md) · [间隔比较输出](data/exposure-marker-tests.csv)
+
+## 二、AF 有没有从 60 Hz 降到 30 Hz
+
+`AfCalc` 位于 `cpapp-b.bin` 文件偏移 `0xF88218`。以 `0x0AE00000` 为映射基址，得到字符串地址 `0x0BD88218`。回查 Thumb 指令，在 `0x0B579246` 和 `0x0B57924E` 找到将该地址组装进同一个寄存器的 `movw`／`movt`，再跟到后面的调用。这一步解决了「字符串在哪被使用」。确定 AF 的实际启动点，还要核对该调用的事件上下文。[AF 引用和计数方法](docs/02-autofocus.md)
+
+已观察到一条按当前状态和历史时间差选择**局部重算或结果复用**的分支。假设四轮都进入处理，其中两轮读取缓存，启动仍有四次，新结果只有两次。实机若只统计结果写回，便无法判断入口是否减半。复核时应以同一时钟记录 **输入帧 → AF 启动 → 重算或复用 → 结果写回 → 镜头命令**，一次只改变镜头或 RAW 档，再比较同一启动点的间隔分布。60 Hz 与 30 Hz 均匀对应约 16.7 ms 与 33.3 ms，目前这两组数字仍是比较基准。
+
+## 三、AE／AED 在哪里跳过检测
+
+在应用库查到检测窗口的宽、高和位置等诊断字段后，再在拍摄控制镜像中追 `StartDetection`、`LatchStartDetectionParam` 和 `StartLatchedStartDetection`。已定位的入口既能直接发起检测，也能暂存一条请求。暂存后的检查从 `0x0B3B3526` 读取原计数，随后计算等待量。`0x0B3B3538` 处的无符号条件分支决定走向 `Send StartDetection` 还是跳过。[AED 分支指令](docs/03-ae-and-aed.md#局部指令验证)
+
+| 局部模拟输入 | 达到的实际分支 |
+| --- | --- |
+| 人工测试阈值 10，等待量 9 | `0x0B3B353A`，进入发送 |
+| 人工测试阈值 10，等待量 10 | `0x0B3B356A`，进入跳过 |
+| 人工测试阈值 10，等待量 11 | `0x0B3B356A`，进入跳过 |
+
+阈值 10 只用来验证比较边界。要量化实机影响，需要同时跟踪请求发出、跳过、新识别结果和 AE 曝光参数写回。尤其要确认改变 RAW 或镜头条件是否进入这条判断路径。
+
+## 四、Gen3 预置是从哪里读出来的
+
+从官方更新包离线目录的 `0110_backup` 枚举 14 份配置。每份在 `0x000000` 和 `0x11C000` 各有一段 BK4。先核验头部和校验和，再按子系统及记录号查目录，找到 128 字节的 `0x00280030`，最后读取记录内 `+0x06` 起的四个字节。**28 段均为 `03 01 03 01`**。按当前字段解释，两组 `03 01` 分别对应两个卡槽的 Gen3 ×1 预置。[配置核验表](data/bk4-gen3.csv) · [BK4 方法与字段](docs/04-cfexpress-gen3.md)
+
+另一路核对机内 `kemco.txt` 和 `linux.dtb`。启动文本中的显式速率参数针对 CH0。CH1／CH2 有插卡、复位等线索，但检查过的两个设备树节点没有 `max-link-speed`。因此下一步应追 BK4 的读取者何时把值交给驱动，并实测物理卡槽和通道的对应关系。
+
+## 五、怎样区分 PCIe 协商结果与实际写速
+
+在 Sony 公开内核里，先看 `pcie_dwc_set_speed()` 写 `LNKCTL2` 的目标代际，再看 `pcie_dwc_get_speed()` 从 `LNKSTA` 读取链路训练后的速度。在媒体层诊断又找到 `currentLinkSpeed` 和 `negotiatedLinkWidth`。这三个观察点分别对应设定、协商结果和媒体层读数。即使驱动代码能解码 16 GT/s，仍需要实机读到当前速率才能确认用了 Gen4。[驱动追踪与吞吐](docs/05-link-and-write-throughput.md)
+
+| 链路状态 | 单向编码后理论上限 | 实机对照要再记录什么 |
+| --- | ---: | --- |
+| Gen3 ×1，8 GT/s | 约 985 MB/s | 实际协商宽度、持续写入的字节数和耗时 |
+| Gen4 ×1，16 GT/s | 约 1,969 MB/s | 同槽、同卡在训练后是否保持该状态，以及缓存排空后的持续写速 |
+
+理论值由 `GT/s × 128/130 ÷ 8` 得出。照片写卡还经过 NVMe、文件系统和机身缓冲。测试时把初段缓存吸收的峰值、持续写入和停止连拍后的排空时间分开记录，才能和链路状态对照。
+
+### 复跑本文的两个指令检查
+
+用原始 1.02 的 `cpapp-b.bin` 和 Unicorn 2.1.4，运行 [局部指令复核脚本](tools/reproduce_cpapp_checks.py)。它检查 SHA-256，复跑 12 个曝光标记用例及 3 个 AED 边界用例。实验只运行正文给出起止点的局部指令。
+
+```bash
+python tools/reproduce_cpapp_checks.py /path/to/cpapp-b.bin
+python tools/verify_bk4.py /path/to/firmware-unpacked/0110_backup
+```
 
 ## 提交对照结果
 
