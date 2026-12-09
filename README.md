@@ -18,8 +18,9 @@
 
 ## 分析对象与复核
 
-- 官方 `BODYDATA.DAT` 为 338,327,032 字节，SHA-256 为 `831fa09a2839840cd0066fec2cc7ad68c0bb574ecd28ecd4305a64690eb454e9`。[Sony 中国固件页面](https://service.sony.com.cn/download/firm/00003255.html)
-- 拍摄控制镜像 `cpapp-b.bin` 为 19,746,528 字节，SHA-256 为 `f1dc9fc587584dd8c0785dddfab80941508ac992beb034465dfad86a19bd1ef0`。技术页注明文件偏移和映射虚拟地址。
+- 官方 `BODYDATA.DAT` 为 338,327,032 字节。[Sony 中国固件页面](https://service.sony.com.cn/download/firm/00003255.html)
+- 拍摄控制镜像 `cpapp-b.bin` 为 19,746,528 字节。技术页注明文件偏移和映射虚拟地址。
+- 两份输入文件的校验值见 [固件校验清单（TXT）](firmware-checksums.txt)。
 - 内核部分以 Sony 为 ILCE-7RM6 1.02 发布的 Linux 5.15.179 源码为参考，并与固件启动数据对照。[Sony 开源组件目录](https://oss.sony.net/Products/Linux/DI/ILCE-7RM6_Ver102.html)
 
 文中注明 Sony 公布的规格、静态数据流、原指令模拟和实拍现象。局部模拟使用构造输入，验证的是所选分支。仓库随附实验 CSV 与只读配置核验脚本，固件输入由读者从官方渠道自行获取。
@@ -77,7 +78,7 @@
 
 ### 复跑本文的两个指令检查
 
-用原始 1.02 的 `cpapp-b.bin` 和 Unicorn 2.1.4，运行 [局部指令复核脚本](tools/reproduce_cpapp_checks.py)。它检查 SHA-256，复跑 12 个曝光标记用例及 3 个 AED 边界用例。实验只运行正文给出起止点的局部指令。
+用原始 1.02 的 `cpapp-b.bin` 和 Unicorn 2.1.4，运行 [局部指令复核脚本](tools/reproduce_cpapp_checks.py)。脚本先核验镜像，再复跑 12 个曝光标记用例及 3 个 AED 边界用例。实验只运行正文给出起止点的局部指令。
 
 ```bash
 python tools/reproduce_cpapp_checks.py /path/to/cpapp-b.bin

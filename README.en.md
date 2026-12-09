@@ -31,7 +31,7 @@ Run this read-only check against the extracted `0110_backup` directory from the 
 python tools/verify_bk4.py /path/to/firmware-unpacked/0110_backup
 ```
 
-The [reference CSV](data/bk4-gen3.csv) lists the bank offsets, checksum results, and verified bytes. The [Chinese README](README.md#分析对象与复核) identifies the input by size and SHA-256. The original firmware is available through [Sony support](https://service.sony.com.cn/download/firm/00003255.html).
+The [reference CSV](data/bk4-gen3.csv) lists the bank offsets, checksum results, and verified bytes. The [firmware checksum list (TXT)](firmware-checksums.txt) identifies the inputs. The original firmware is available through [Sony support](https://service.sony.com.cn/download/firm/00003255.html).
 
 The [CP instruction check](tools/reproduce_cpapp_checks.py) reproduces 12 exposure-marker cases and three AED wait cases using an original 1.02 `cpapp-b.bin`. It requires Python and Unicorn 2.1.4. See the [Chinese README](README.md) for the full walkthrough, including the sources and limits of each measurement.
 

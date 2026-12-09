@@ -1,0 +1,6 @@
+Sony A7R VI (ILCE-7RM6) firmware 1.02
+Original firmware update and extracted capture-control image
+
+SHA-256 and filename
+831fa09a2839840cd0066fec2cc7ad68c0bb574ecd28ecd4305a64690eb454e9  BODYDATA.DAT
+f1dc9fc587584dd8c0785dddfab80941508ac992beb034465dfad86a19bd1ef0  cpapp-b.bin
