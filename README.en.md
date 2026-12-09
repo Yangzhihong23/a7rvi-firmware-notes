@@ -2,7 +2,7 @@
 
 [简体中文](README.md)
 
-**[Download the A7R VI 1.02 research package · v0.2.1 ZIP](https://raw.githubusercontent.com/Yangzhihong23/a7rvi-firmware-notes/downloads/A7R-VI-1.02-Research-Notes-v0.2.1.zip)** · [Release notes](https://github.com/Yangzhihong23/a7rvi-firmware-notes/releases/tag/v0.2.1)
+**[Download the A7R VI 1.02 research package (ZIP)](https://raw.githubusercontent.com/Yangzhihong23/a7rvi-firmware-notes/downloads/A7R-VI-1.02-Research-Notes.zip)** · [Release notes](https://github.com/Yangzhihong23/a7rvi-firmware-notes/releases/tag/v0.2.0)
 
 Independent analysis of the official ILCE-7RM6 firmware 1.02 update. The notes cover lens-dependent burst rates, autofocus and detection scheduling, and CFexpress Type A storage. The detailed notes linked below are in Simplified Chinese.
 

@@ -2,7 +2,7 @@
 
 [English](README.en.md)
 
-**[下载 A7R VI 1.02 固件研究资料包 · v0.2.1](https://raw.githubusercontent.com/Yangzhihong23/a7rvi-firmware-notes/downloads/A7R-VI-1.02-Research-Notes-v0.2.1.zip)** · [版本说明](https://github.com/Yangzhihong23/a7rvi-firmware-notes/releases/tag/v0.2.1)
+**[下载 A7R VI 1.02 固件研究资料包](https://raw.githubusercontent.com/Yangzhihong23/a7rvi-firmware-notes/downloads/A7R-VI-1.02-Research-Notes.zip)** · [发布说明](https://github.com/Yangzhihong23/a7rvi-firmware-notes/releases/tag/v0.2.0)
 
 围绕 Sony α7R VI（ILCE-7RM6）官方 1.02 更新包，记录镜头兼容性、连拍时序、对焦与检测调度，以及 CFexpress Type A 存储链路。欢迎在 Issues 提交不同镜头、RAW 档位和卡槽的对照结果。
 
